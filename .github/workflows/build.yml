@@ -9,11 +9,16 @@ jobs:
         with:
           distribution: temurin
           java-version: 17
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.7'
       - run: |
           unzip -q source.zip -d src
-          cd "$(dirname "$(find src -name gradlew | head -n 1)")"
-          chmod +x gradlew
-          ./gradlew assembleDebug
+          find src -type f | head -n 100
+          F=$(find src -name 'settings.gradle*' | head -n 1)
+          if [ -z "$F" ]; then echo "没有找到 settings.gradle"; exit 1; fi
+          cd "$(dirname "$F")"
+          if [ -f gradlew ]; then bash gradlew assembleDebug; else gradle assembleDebug; fi
       - uses: actions/upload-artifact@v4
         with:
           name: apk
